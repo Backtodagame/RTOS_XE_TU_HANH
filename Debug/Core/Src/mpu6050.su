@@ -1,0 +1,17 @@
+../Core/Src/mpu6050.c:115:13:MPU6050_I2C_Delay	16	static,ignoring_inline_asm
+../Core/Src/mpu6050.c:120:13:MPU6050_I2C_PinInit	32	static
+../Core/Src/mpu6050.c:132:13:MPU6050_I2C_SCL_Set	16	static
+../Core/Src/mpu6050.c:138:13:MPU6050_I2C_SDA_Set	16	static
+../Core/Src/mpu6050.c:144:22:MPU6050_I2C_SDA_Read	8	static
+../Core/Src/mpu6050.c:149:13:MPU6050_I2C_SDA_OutputMode	32	static
+../Core/Src/mpu6050.c:159:13:MPU6050_I2C_SDA_InputMode	32	static
+../Core/Src/mpu6050.c:168:13:MPU6050_I2C_Start	8	static
+../Core/Src/mpu6050.c:177:13:MPU6050_I2C_Stop	8	static
+../Core/Src/mpu6050.c:185:13:MPU6050_I2C_WriteByte	24	static
+../Core/Src/mpu6050.c:203:16:MPU6050_I2C_ReadByte	24	static
+../Core/Src/mpu6050.c:222:13:MPU6050_I2C_WriteRegs	24	static
+../Core/Src/mpu6050.c:234:13:MPU6050_I2C_ReadRegs	32	static
+../Core/Src/mpu6050.c:252:6:MPU6050_SetAxisMapping	24	static
+../Core/Src/mpu6050.c:264:13:MPU6050_CalibrateGyro	48	static
+../Core/Src/mpu6050.c:294:6:MPU6050_Init	48	static
+../Core/Src/mpu6050.c:349:6:MPU6050_ReadAngles	128	static
