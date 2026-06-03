@@ -1,6 +1,6 @@
 ################################################################################
 # Automatically-generated file. Do not edit!
-# Toolchain: GNU Tools for STM32 (14.3.rel1)
+# Toolchain: GNU Tools for STM32 (13.3.rel1)
 ################################################################################
 
 -include ../makefile.init
@@ -38,34 +38,34 @@ $(wildcard ../makefile.init) \
 $(wildcard ../makefile.targets) \
 
 
-BUILD_ARTIFACT_NAME := STM3_CAN+Motor+HC_SR05+Encoder
+BUILD_ARTIFACT_NAME := MPUU
 BUILD_ARTIFACT_EXTENSION := elf
 BUILD_ARTIFACT_PREFIX :=
 BUILD_ARTIFACT := $(BUILD_ARTIFACT_PREFIX)$(BUILD_ARTIFACT_NAME)$(if $(BUILD_ARTIFACT_EXTENSION),.$(BUILD_ARTIFACT_EXTENSION),)
 
 # Add inputs and outputs from these tool invocations to the build variables 
 EXECUTABLES += \
-STM3_CAN+Motor+HC_SR05+Encoder.elf \
+MPUU.elf \
 
 MAP_FILES += \
-STM3_CAN+Motor+HC_SR05+Encoder.map \
+MPUU.map \
 
 SIZE_OUTPUT += \
 default.size.stdout \
 
 OBJDUMP_LIST += \
-STM3_CAN+Motor+HC_SR05+Encoder.list \
+MPUU.list \
 
 
 # All Target
 all: main-build
 
 # Main-build Target
-main-build: STM3_CAN+Motor+HC_SR05+Encoder.elf secondary-outputs
+main-build: MPUU.elf secondary-outputs
 
 # Tool invocations
-STM3_CAN+Motor+HC_SR05+Encoder.elf STM3_CAN+Motor+HC_SR05+Encoder.map: $(OBJS) $(USER_OBJS) D:\CKRTOS\STM3_CAN+Motor+HC_SR05+Encoder\STM32F401CEUX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "STM3_CAN+Motor+HC_SR05+Encoder.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"D:\CKRTOS\STM3_CAN+Motor+HC_SR05+Encoder\STM32F401CEUX_FLASH.ld" --specs=nosys.specs -Wl,-Map="STM3_CAN+Motor+HC_SR05+Encoder.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -u _printf_float -Wl,--start-group -lc -lm -Wl,--end-group
+MPUU.elf MPUU.map: $(OBJS) $(USER_OBJS) E:\HK8\RTOS\STM32_DOCUMENT\MPUU\STM32F401CEUX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "MPUU.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"E:\HK8\RTOS\STM32_DOCUMENT\MPUU\STM32F401CEUX_FLASH.ld" --specs=nosys.specs -Wl,-Map="MPUU.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -u _printf_float -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 
@@ -74,14 +74,14 @@ default.size.stdout: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
 	@echo 'Finished building: $@'
 	@echo ' '
 
-STM3_CAN+Motor+HC_SR05+Encoder.list: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-objdump -h -S $(EXECUTABLES) > "STM3_CAN+Motor+HC_SR05+Encoder.list"
+MPUU.list: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-objdump -h -S $(EXECUTABLES) > "MPUU.list"
 	@echo 'Finished building: $@'
 	@echo ' '
 
 # Other Targets
 clean:
-	-$(RM) STM3_CAN+Motor+HC_SR05+Encoder.elf STM3_CAN+Motor+HC_SR05+Encoder.list STM3_CAN+Motor+HC_SR05+Encoder.map default.size.stdout
+	-$(RM) MPUU.elf MPUU.list MPUU.map default.size.stdout
 	-@echo ' '
 
 secondary-outputs: $(SIZE_OUTPUT) $(OBJDUMP_LIST)
