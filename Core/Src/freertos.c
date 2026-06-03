@@ -80,6 +80,8 @@ extern TIM_HandleTypeDef htim4; // Encoder Phải
 extern TIM_HandleTypeDef htim5;
 osSemaphoreId canRxSemaphoreHandle;
 osSemaphoreId canTxSemaphoreHandle; // Cờ hiệu đồng bộ luồng gửi CAN
+osMutexId spiMutexHandle;
+volatile uint8_t turn_state = 0;
 /* USER CODE END Variables */
 osThreadId ControlTaskHandle;
 osThreadId CanTXHandle;
@@ -132,6 +134,8 @@ void MX_FREERTOS_Init(void) {
 
   /* USER CODE BEGIN RTOS_MUTEX */
   /* add mutexes, ... */
+	osMutexDef(spiMutex);
+	spiMutexHandle = osMutexCreate(osMutex(spiMutex));
   /* USER CODE END RTOS_MUTEX */
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
@@ -288,24 +292,26 @@ void StartCanTX(void const * argument)
 		  if (osSemaphoreWait(canTxSemaphoreHandle, osWaitForever) == osOK){
 	        memcpy(&tx_frame.frame.data0, &speed_left, 4);
 	        memcpy(&tx_frame.frame.data4, &speed_right, 4);
-
+	        if (osMutexWait(spiMutexHandle, 10) == osOK) {
+	            uint8_t tx_status = CANSPI_Transmit(&tx_frame);
+	            osMutexRelease(spiMutexHandle);
+	        }
 	        // --- TRẠM GÁC 1: Báo cáo trước khi chui vào hàm gửi ---
-	        char log_start[] = ">> Dang chuan bi gui CAN...\n";
-	       HAL_UART_Transmit(&huart1, (uint8_t*)log_start, strlen(log_start), 100);
+	      char log_start[] = ">> Dang chuan bi gui CAN...\n";
+          HAL_UART_Transmit(&huart1, (uint8_t*)log_start, strlen(log_start), 100);
+//
+//	       Lấy chìa khóa trước khi gửi
+//	        uint8_t tx_status = CANSPI_Transmit(&tx_frame);
+//	              IN CON SỐ TRẠNG THÁI THỰC TẾ RA MÀN HÌNH
+	     // char tx_log[60];
+	    //  sprintf(tx_log, "[CAN TX] Ma trang thai tra ve: %d\n", tx_status);
+//	       HAL_UART_Transmit(&huart1, (uint8_t*)tx_log, strlen(tx_log), 100);
+//	        //--- TRẠM GÁC 2: Nếu thoát ra được hàm gửi thì in dòng này ---
+//	       char log_end[] = "<< Da thoat khoi ham gui!\n";
+//	       HAL_UART_Transmit(&huart1, (uint8_t*)log_end, strlen(log_end), 100);
 
-	       // Lấy chìa khóa trước khi gửi
-	        uint8_t tx_status = CANSPI_Transmit(&tx_frame);
-	              // IN CON SỐ TRẠNG THÁI THỰC TẾ RA MÀN HÌNH
-	       char tx_log[60];
-	      sprintf(tx_log, "[CAN TX] Ma trang thai tra ve: %d\n", tx_status);
-	       HAL_UART_Transmit(&huart1, (uint8_t*)tx_log, strlen(tx_log), 100);
-	        //--- TRẠM GÁC 2: Nếu thoát ra được hàm gửi thì in dòng này ---
-	       char log_end[] = "<< Da thoat khoi ham gui!\n";
-	       HAL_UART_Transmit(&huart1, (uint8_t*)log_end, strlen(log_end), 100);
 
-	        // In kết quả
 		  }
-	        //osDelay(5000); // Tạm giãn thời gian ra 50ms cho dễ nhìn
 	    }
   /* USER CODE END StartCanTX */
 }
@@ -481,21 +487,33 @@ void Motor_SetSpeed(int16_t speed_left, int16_t speed_right) {
 
 // Các hàm rẽ cơ bản (Sử dụng Tank Turn / Spin Turn)
 void Robot_TurnLeft() {
+	turn_state=1;
+	Send_Event_CAN(turn_state); // Bắn tín hiệu: [BẮT ĐẦU RẼ TRÁI] lên ESP32
     Motor_SetSpeed(0,999); // Trái lùi, Phải tiến
     osDelay(300);              // Tùy chỉnh osDelay để ra góc rẽ 90 độ
     Motor_SetSpeed(0, 0);
+    turn_state =0;
+    Send_Event_CAN(turn_state); // Bắn tín hiệu: [RẼ XONG, ĐI THẲNG] lên ESP32
 }
 
 void Robot_TurnRight() {
+	turn_state=2;
+	Send_Event_CAN(turn_state);
     Motor_SetSpeed(999,0); // Trái tiến, Phải lùi
     osDelay(300);
     Motor_SetSpeed(0, 0);
+    turn_state=0;
+    Send_Event_CAN(turn_state);
 }
 
 void Robot_TurnAround() {
+	turn_state=3;
+	Send_Event_CAN(turn_state);
     Motor_SetSpeed(999, 0);
     osDelay(600);              // Xoay 180 độ
     Motor_SetSpeed(0, 0);
+    turn_state=0;
+    Send_Event_CAN(turn_state);
 }
 
 // Hàm Callback này nằm ngoài các Task, tự động chạy khi có ngắt EXTI
@@ -544,5 +562,20 @@ float HCSR04_GetDistance()
     // HAL_UART_Transmit(&huart1, (uint8_t*)"  [SR04 OK] Đã bắt được sóng dội về!\n", 38, 100);
     float distance = (echo_time * 0.0343f) / 2.0f;
     return distance;
+}
+
+// Hàm Event-Driven: Bắn gói tin CAN (ID 0x202) ngay lập tức khi có sự kiện rẽ
+void Send_Event_CAN(uint8_t state) {
+    uCAN_MSG tx_event;
+    tx_event.frame.idType = dSTANDARD_CAN_MSG_ID_2_0B;
+    tx_event.frame.id = 0x202; // Gói tin số 2: Dành riêng cho trạng thái hệ thống
+    tx_event.frame.dlc = 1;    // Chỉ cần chở đúng 1 byte là đủ (Tiết kiệm băng thông)
+    tx_event.frame.data0 = state;
+
+    // BẮT BUỘC: Lấy chìa khóa Mutex để cướp quyền dùng cổng SPI2
+    if (osMutexWait(spiMutexHandle, 10) == osOK) {
+        CANSPI_Transmit(&tx_event);
+        osMutexRelease(spiMutexHandle); // Gửi xong trả chìa khóa ngay
+    }
 }
 /* USER CODE END Application */
