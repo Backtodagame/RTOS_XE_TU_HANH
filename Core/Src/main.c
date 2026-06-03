@@ -23,15 +23,9 @@
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
-<<<<<<< HEAD
 #include "mpu6050.h"
 #include "CANSPI.h"
 #include "debug.h"
-
-=======
-#include "CANSPI.h"
-//#include <string.h>
->>>>>>> 3faaadd85c5af9eca4ef6b0895f32306aa979a87
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
@@ -107,7 +101,6 @@ int main(void)
   MX_TIM4_Init();
   MX_TIM5_Init();
   /* USER CODE BEGIN 2 */
-<<<<<<< HEAD
   if (MPU6050_Init() == false) {
     debug_printf("ERROR: MPU6050 initialization failed!\r\n");
   } else {
@@ -120,111 +113,7 @@ int main(void)
     debug_printf("ERROR: CAN (MCP2515) initialization failed!\r\n");
   }
   
-  debug_printf("\r\n========== SYSTEM STARTED ==========\r\n");
-  /* USER CODE END 2 */
-  /*
-  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_4);
-
-    // 2. KHÓA CPU LẠI VÀ ÉP SERVO QUÉT LIÊN TỤC
-    while (1) {
-        // Ép quay 0 độ (Độ rộng xung 1ms = 1000)
-
-        //__HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_4, 200);
-        //HAL_Delay(1000);
-        __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_4, 800);
-        HAL_Delay(1000); // Đợi 1 giây
-
-        // Ép quay 90 độ (Độ rộng xung 1.5ms = 1500)
-        __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_4, 1500);
-        HAL_Delay(1000);
-        __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_4, 2200);
-        HAL_Delay(1000);
-        // Ép quay 180 độ (Độ rộng xung 2ms = 2000)
-
-    }
-    */
-=======
-  // Khai báo biến gói tin ở ngoài vòng lặp
-  /*=========================================================test can
-  uCAN_MSG tx_frame;
-  tx_frame.frame.idType = dSTANDARD_CAN_MSG_ID_2_0B;
-  tx_frame.frame.id = 0x123; // ID tùy chọn để test
-  tx_frame.frame.dlc = 8;    // Gửi 8 byte
-
-  // Điền data rác (dummy data) cho dễ nhìn trên màn hình
-  tx_frame.frame.data0 = 0xAA;
-  tx_frame.frame.data1 = 0xBB;
-  tx_frame.frame.data2 = 0xCC;
-  tx_frame.frame.data3 = 0xDD;
-  tx_frame.frame.data4 = 0x11;
-  tx_frame.frame.data5 = 0x22;
-  tx_frame.frame.data6 = 0x33;
-  tx_frame.frame.data7 = 0x44;
-
-
-  for(;;)
-  {
-      // Bắn gói tin ra đường truyền
-      uint8_t status = CANSPI_Transmit(&tx_frame);
-	  if (CANSPI_Initialize() == true) {
-	      char msg[] = "Khoi tao MCP2515 THANH CONG!\n";
-	      HAL_UART_Transmit(&huart1, (uint8_t*)msg, strlen(msg), 100);
-
-	  } else {
-	      char msg[] = "LOI: Khong tim thay MCP2515. Kiem tra day SPI!\n";
-	      HAL_UART_Transmit(&huart1, (uint8_t*)msg, strlen(msg), 100);
-	  }
-      // Báo cáo qua UART để biết STM32 vẫn đang sống
-      if(status == 1) {
-          HAL_UART_Transmit(&huart1, (uint8_t*)"[OK] Da gui vao hom thu MCP2515\n", 32, 100);
-      } else {
-          HAL_UART_Transmit(&huart1, (uint8_t*)"[LOI] Hom thu TX bi tran (Thieu ACK)\n", 37, 100);
-      }
-
-      // Gửi chậm lại: Mỗi 1 giây mới bắn 1 lần để dễ quan sát
-      HAL_Delay(1000); // Nếu chạy bare-metal không RTOS thì dùng HAL_Delay(1000);
-    }
-  ===============================================================================*/
-  if (CANSPI_Initialize() == true) {
-        HAL_UART_Transmit(&huart1, (uint8_t*)"[SYS] Khoi tao MCP2515 THANH CONG!\n", 35, 100);
-    } else {
-        HAL_UART_Transmit(&huart1, (uint8_t*)"[SYS] LOI: Khong tim thay MCP2515!\n", 35, 100);
-    }
-
-  /* ===========================================TEST ĐỘNG CƠ l298N
-  // 1. KHỞI ĐỘNG CÁC KÊNH PWM CỦA TIMER 2
-    HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1); // Chân ENA - Điều khiển tốc độ Bánh Phải
-    HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2); // Chân ENB - Điều khiển tốc độ Bánh Trái
-
-    // 2. VÒNG LẶP KHÓA CỨNG ĐỂ ÉP BÁNH XE QUAY TIẾN CHẠY THỬ
-
-    while (1)
-    {
-        // ====== ĐIỀU KHIỂN BÁNH PHẢI (ENA, IN1, IN2) ======
-        // Cấu hình chân IN1 = SET, IN2 = RESET để bánh quay tiến
-        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_2, GPIO_PIN_SET);   // Chân IN1
-        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_3, GPIO_PIN_RESET); // Chân IN2
-
-        // Xuất xung PWM cho mạch L298N (Thử với mức ga mạnh 800)
-        __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 0);
-
-
-        // ====== ĐIỀU KHIỂN BÁNH TRÁI (ENB, IN3, IN4) ======
-        // Cấu hình chân IN3 = SET, IN4 = RESET để bánh quay tiến
-        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, GPIO_PIN_SET);   // Chân IN3
-        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET); // Chân IN4
-
-        // Xuất xung PWM cho mạch L298N
-        __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, 800);
-
-
-        // Giữ nguyên trạng thái chạy tiến
-        HAL_Delay(1000);
-    }
-    %/
-
-
->>>>>>> 3faaadd85c5af9eca4ef6b0895f32306aa979a87
+  debug_printf("\r\n========== SYSTEM STARTED ==========");
   /* USER CODE END 2 */
 
   /* Call init function for freertos objects (in cmsis_os2.c) */
@@ -239,21 +128,13 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-<<<<<<< HEAD
-=======
-
-	  }
->>>>>>> 3faaadd85c5af9eca4ef6b0895f32306aa979a87
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
-<<<<<<< HEAD
 }
-=======
 
->>>>>>> 3faaadd85c5af9eca4ef6b0895f32306aa979a87
 
 /**
   * @brief System Clock Configuration
